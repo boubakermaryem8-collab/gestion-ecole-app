@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journal des actions</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+<main>
+<h1>Journal des actions</h1>
+<div th:replace="~{fragments :: alertes}"></div>
+<table>
+  <tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Détail</th></tr>
+  <tr th:each="j : ${entrees}">
+    <td th:text="${#temporals.format(j.dateAction,'dd/MM/yyyy HH:mm')}"></td>
+    <td th:text="${j.utilisateur}"></td><td th:text="${j.action}"></td><td th:text="${j.detail}"></td>
+  </tr>
+</table>
+</main></body></html>

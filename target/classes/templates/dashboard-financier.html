@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard financier</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+<main style="max-width:1200px">
+<h1>Dashboard financier — gestion des paiements</h1>
+<div th:replace="~{fragments :: dashNav('financier')}"></div>
+
+<div class="kpis">
+  <div class="kpi"><div class="valeur" th:text="${attendu + ' DT'}"></div><div class="titre">Frais scolaires attendus</div></div>
+  <div class="kpi bon"><div class="valeur" th:text="${encaisse + ' DT'}"></div><div class="titre">Total encaissé</div></div>
+  <div class="kpi alerte"><div class="valeur" th:text="${reste + ' DT'}"></div><div class="titre">Reste à payer</div></div>
+  <div class="kpi" th:classappend="${tauxRecouvrement < 60} ? 'alerte' : 'bon'"><div class="valeur" th:text="${tauxRecouvrement + ' %'}"></div><div class="titre">Taux de recouvrement</div></div>
+</div>
+
+<div class="graphiques">
+  <div class="graphique" style="grid-column:1/-1"><h3>Recettes mensuelles et prévision des 3 prochains mois</h3><canvas id="gMois"></canvas>
+    <p class="note-bas">Prévision : on suppose que chaque mois on encaisse la moyenne mensuelle observée, dans la limite du reste à payer.</p></div>
+</div>
+
+<h2>Parents / élèves avec un solde à payer</h2>
+<p th:if="${retards.isEmpty()}">Aucun retard de paiement.</p>
+<table th:unless="${retards.isEmpty()}">
+  <tr><th>Élève</th><th>Classe</th><th>Parent</th><th>Déjà payé</th><th>Reste dû</th><th>Payé (%)</th></tr>
+  <tr th:each="r : ${retards}">
+    <td th:text="${r.eleve}"></td><td th:text="${r.classe}"></td><td th:text="${r.parent}"></td>
+    <td th:text="${r.paye + ' DT'}"></td><td th:text="${r.du + ' DT'}"></td><td th:text="${r.taux + ' %'}"></td>
+  </tr>
+</table>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+  const lm = /*[[${labelsMois}]]*/ [], vm = /*[[${valeursMois}]]*/ [];
+  const lp = /*[[${labelsPrev}]]*/ [], vp = /*[[${valeursPrev}]]*/ [];
+  new Chart(document.getElementById('gMois'), {type: 'bar', data: {labels: lm.concat(lp), datasets: [
+    {label: 'Recettes (DT)', data: vm.concat(lp.map(() => null)), backgroundColor: '#27ae60'},
+    {label: 'Prévision (DT)', data: lm.map(() => null).concat(vp), backgroundColor: '#f39c12'}]},
+    options: {scales: {y: {beginAtZero: true}}}});
+</script>
+</main></body></html>

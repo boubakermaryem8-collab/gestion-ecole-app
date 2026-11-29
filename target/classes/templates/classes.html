@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classes</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+<main>
+<h1>Classes</h1>
+<div th:replace="~{fragments :: alertes}"></div>
+<form class="form" th:action="@{/classes/enregistrer}" th:object="${classe}" method="post">
+  <input type="hidden" th:field="*{id}">
+  <label>Niveau (CP, CE1...) <input th:field="*{niveau}" required></label>
+  <label>Section <input th:field="*{section}" required></label>
+  <label>Capacité maximale <input type="number" th:field="*{capacite}" min="1" required></label>
+  <label>Année scolaire <input th:field="*{anneeScolaire}" required></label>
+  <button>Enregistrer</button>
+</form>
+<table>
+  <tr><th>Niveau</th><th>Section</th><th>Capacité</th><th>Année</th><th>Actions</th></tr>
+  <tr th:each="c : ${classes}">
+    <td th:text="${c.niveau}"></td><td th:text="${c.section}"></td>
+    <td th:text="${c.capacite}"></td><td th:text="${c.anneeScolaire}"></td>
+    <td><a th:href="@{/classes/{id}/modifier(id=${c.id})}">Modifier</a>
+<form th:action="@{/classes/{id}/supprimer(id=${c.id})}" method="post" style="display:inline" onsubmit="return confirm('Supprimer ?')"><button class="danger">Supprimer</button></form>
+</td></tr></table>
+</main></body></html>

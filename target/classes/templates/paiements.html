@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paiements</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+<main>
+<h1>Paiements</h1>
+<div th:replace="~{fragments :: alertes}"></div>
+<form class="form" th:action="@{/paiements/enregistrer}" method="post">
+  <input type="hidden" name="id" th:value="${paiement.id}">
+  <label>Élève
+    <select name="eleveId" required>
+      <option th:each="e : ${eleves}" th:value="${e.id}" th:text="${e.nom + ' ' + e.prenom}"
+              th:selected="${paiement.eleve != null and paiement.eleve.id == e.id}"></option></select>
+  </label>
+  <label>Montant (DT) <input type="number" step="0.01" min="0" name="montant" th:value="${paiement.montant}" required></label>
+  <label>Mode
+    <select name="mode"><option th:each="m : ${modes}" th:value="${m}" th:text="${m}" th:selected="${paiement.mode == m}"></option></select>
+  </label>
+  <label>Libellé (ex : 1ère tranche) <input name="libelle" th:value="${paiement.libelle}"></label>
+  <button>Enregistrer (le parent sera notifié)</button>
+</form>
+<table>
+  <tr><th>Élève</th><th>Montant</th><th>Mode</th><th>Date</th><th>Actions</th></tr>
+  <tr th:each="p : ${paiements}">
+    <td th:text="${p.eleve.nom + ' ' + p.eleve.prenom}"></td><td th:text="${p.montant}"></td>
+    <td th:text="${p.mode}"></td><td th:text="${#temporals.format(p.datePaiement,'dd/MM/yyyy HH:mm')}"></td>
+    <td><a th:href="@{/paiements/{id}/recu(id=${p.id})}">Reçu</a>
+        <a th:href="@{/paiements/{id}/modifier(id=${p.id})}">Modifier</a>
+<form th:action="@{/paiements/{id}/supprimer(id=${p.id})}" method="post" style="display:inline" onsubmit="return confirm('Supprimer ?')"><button class="danger">Supprimer</button></form>
+</td></tr></table>
+</main></body></html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon espace parent</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+<main>
+<h1>Mon espace parent</h1>
+<div th:replace="~{fragments :: alertes}"></div>
+<div th:replace="~{fragments :: echeances(${echeances})}"></div>
+<p th:if="${enfants.isEmpty()}">Aucun enfant rattaché à votre compte.</p>
+<div th:each="x : ${enfants}">
+  <h2 th:text="${x.eleve.prenom + ' ' + x.eleve.nom}"></h2>
+  <p>Moyenne générale : <strong th:text="${x.moyenne}"></strong> / 20 —
+     Solde restant : <strong th:text="${x.solde} + ' DT'"></strong></p>
+  <a th:href="@{/mon-espace/bulletin/{id}(id=${x.eleve.id})}">Voir le bulletin</a>
+  <table>
+    <tr><th>Paiement</th><th>Montant</th><th>Date</th><th>Reçu</th></tr>
+    <tr th:each="p : ${x.paiements}">
+      <td th:text="${p.libelle}"></td><td th:text="${p.montant} + ' DT'"></td>
+      <td th:text="${#temporals.format(p.datePaiement,'dd/MM/yyyy')}"></td>
+      <td><a th:href="@{/paiements/{id}/recu(id=${p.id})}">Reçu</a></td>
+    </tr>
+  </table>
+</div>
+</main></body></html>

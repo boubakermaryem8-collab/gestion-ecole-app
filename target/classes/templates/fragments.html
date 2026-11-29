@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<nav th:fragment="menu">
+  <strong th:text="${@tenant.nomEcole()}">École</strong>
+  <a th:href="@{/}">Accueil</a>
+  <a sec:authorize="hasAnyRole('ADMIN','DIRECTEUR')" th:href="@{/dashboard}">📊 Tableaux de bord</a>
+  <a sec:authorize="hasRole('COMPTABLE')" th:href="@{/dashboard/financier}">📊 Tableau financier</a>
+  <a sec:authorize="hasRole('ADMIN')" th:href="@{/classes}">Classes</a>
+  <a sec:authorize="hasRole('ADMIN')" th:href="@{/matieres}">Matières</a>
+  <a sec:authorize="hasRole('ADMIN')" th:href="@{/utilisateurs}">Utilisateurs</a>
+  <a sec:authorize="hasAnyRole('ADMIN','COMPTABLE')" th:href="@{/eleves}">Élèves</a>
+  <a sec:authorize="hasAnyRole('ADMIN','ENSEIGNANT')" th:href="@{/notes}">Notes</a>
+  <a sec:authorize="hasAnyRole('ADMIN','ENSEIGNANT')" th:href="@{/absences}">Absences</a>
+  <a sec:authorize="hasAnyRole('ADMIN','COMPTABLE')" th:href="@{/paiements}">Paiements</a>
+  <a sec:authorize="hasRole('PARENT')" th:href="@{/mon-espace}">Mon espace</a>
+  <a th:href="@{/devoirs}">Devoirs</a>
+  <a th:href="@{/evaluations}">Contrôles &amp; examens</a>
+  <a th:href="@{/calendrier}">Calendrier</a>
+  <a th:href="@{/messages}">Messages</a>
+  <a sec:authorize="hasRole('ADMIN')" th:href="@{/journal}">Journal</a>
+  <form th:action="@{/logout}" method="post" style="margin-left:auto"><button>Déconnexion</button></form>
+</nav>
+<div th:fragment="alertes">
+  <p class="erreur" th:if="${erreur}" th:text="${erreur}"></p>
+  <p class="ok" th:if="${ok}" th:text="${ok}"></p>
+</div>
+<div th:fragment="dashNav(actif)" class="cal-nav">
+  <a class="btn" th:classappend="${actif == 'general'} ? 'actif'" sec:authorize="hasAnyRole('ADMIN','DIRECTEUR')" th:href="@{/dashboard}">Général</a>
+  <a class="btn" th:classappend="${actif == 'financier'} ? 'actif'" th:href="@{/dashboard/financier}">Financier</a>
+  <a class="btn" th:classappend="${actif == 'pedagogique'} ? 'actif'" sec:authorize="hasAnyRole('ADMIN','DIRECTEUR')" th:href="@{/dashboard/pedagogique}">Pédagogique</a>
+  <a class="btn" th:classappend="${actif == 'absences'} ? 'actif'" sec:authorize="hasAnyRole('ADMIN','DIRECTEUR')" th:href="@{/dashboard/absences}">Absences</a>
+  <a class="btn" th:classappend="${actif == 'risques'} ? 'actif'" sec:authorize="hasAnyRole('ADMIN','DIRECTEUR')" th:href="@{/dashboard/risques}">⚠ Alertes (Early Warning)</a>
+</div>
+<section th:fragment="echeances(liste)">
+  <h2>Prochaines échéances</h2>
+  <p th:if="${liste.isEmpty()}">Aucune échéance à venir.</p>
+  <table th:unless="${liste.isEmpty()}">
+    <tr><th>Date</th><th>Type</th><th>Matière</th><th>Titre</th><th>Classe</th></tr>
+    <tr th:each="e : ${liste}">
+      <td><span th:text="${#temporals.format(e.date,'dd/MM/yyyy')}"></span>
+          <span th:if="${e.heure != null}" th:text="${#temporals.format(e.heure,'HH:mm')}"></span></td>
+      <td><span class="badge" th:classappend="'t-' + ${e.cle}" th:text="${e.libelle}"></span></td>
+      <td th:text="${e.matiere}"></td>
+      <td><a th:href="@{${e.lien}}" th:text="${e.titre}"></a></td>
+      <td th:text="${e.classe}"></td>
+    </tr>
+  </table>
+  <p><a th:href="@{/calendrier}">Voir le calendrier complet</a></p>
+</section>
+<table th:fragment="tableauDevoirs(liste)">
+  <tr><th>À rendre le</th><th>Statut</th><th>Matière</th><th>Titre</th><th>Consignes</th><th>Classe</th><th>Publié</th><th sec:authorize="hasAnyRole('ADMIN','ENSEIGNANT')">Actions</th></tr>
+  <tr th:each="d : ${liste}" th:classappend="${d.dateRemise.isBefore(aujourdhui)} ? 'passe'">
+    <td th:text="${#temporals.format(d.dateRemise,'dd/MM/yyyy')}"></td>
+    <td><span class="badge" th:classappend="${d.dateRemise.isBefore(aujourdhui)} ? 't-ECHU' : (${d.dateRemise.equals(aujourdhui)} ? 't-EXAMEN' : 't-DEVOIR')"
+              th:text="${d.dateRemise.isBefore(aujourdhui)} ? 'Échu' : (${d.dateRemise.equals(aujourdhui)} ? 'Aujourd’hui' : 'À venir')"></span></td>
+    <td th:text="${d.matiere.nom}"></td>
+    <td th:text="${d.titre}"></td>
+    <td class="corps" th:text="${d.description}"></td>
+    <td th:text="${d.classe.niveau + ' ' + d.classe.section}"></td>
+    <td><span th:if="${d.datePublication != null}" th:text="${#temporals.format(d.datePublication,'dd/MM/yyyy')}"></span>
+        <span th:if="${d.auteur != null}" th:text="${' – ' + d.auteur.nom}"></span></td>
+    <td sec:authorize="hasAnyRole('ADMIN','ENSEIGNANT')">
+      <span th:if="${admin or d.auteur == null or d.auteur.id == moiId}">
+        <a th:href="@{/devoirs/{id}/modifier(id=${d.id})}">Modifier</a>
+        <form th:action="@{/devoirs/{id}/supprimer(id=${d.id})}" method="post" style="display:inline" onsubmit="return confirm('Supprimer ?')"><button class="danger">Supprimer</button></form>
+      </span>
+    </td>
+  </tr>
+</table>
+<table th:fragment="tableauEvaluations(liste)">
+  <tr><th>Date</th><th>Heure</th><th>Type</th><th>Matière</th><th>Titre</th><th>Classe</th><th>Durée</th><th>Salle</th><th>Programme</th><th sec:authorize="hasAnyRole('ADMIN','ENSEIGNANT')">Actions</th></tr>
+  <tr th:each="e : ${liste}">
+    <td th:text="${#temporals.format(e.dateEvaluation,'dd/MM/yyyy')}"></td>
+    <td th:text="${e.heureDebut != null} ? ${#temporals.format(e.heureDebut,'HH:mm')} : '—'"></td>
+    <td><span class="badge" th:classappend="'t-' + ${e.typeEvaluation.name()}" th:text="${e.typeEvaluation.label}"></span></td>
+    <td th:text="${e.matiere.nom}"></td>
+    <td th:text="${e.titre}"></td>
+    <td th:text="${e.classe.niveau + ' ' + e.classe.section}"></td>
+    <td th:text="${e.dureeMinutes + ' min'}"></td>
+    <td th:text="${e.salle}"></td>
+    <td class="corps" th:text="${e.description}"></td>
+    <td sec:authorize="hasAnyRole('ADMIN','ENSEIGNANT')">
+      <span th:if="${admin or e.auteur == null or e.auteur.id == moiId}">
+        <a th:href="@{/evaluations/{id}/modifier(id=${e.id})}">Modifier</a>
+        <form th:action="@{/evaluations/{id}/supprimer(id=${e.id})}" method="post" style="display:inline" onsubmit="return confirm('Supprimer ?')"><button class="danger">Supprimer</button></form>
+      </span>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

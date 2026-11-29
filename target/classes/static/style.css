@@ -1,0 +1,55 @@
+body{font-family:Arial,sans-serif;margin:0;background:#f4f6f8;color:#222}
+nav{background:#1f4e79;padding:10px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+nav a{color:#fff;text-decoration:none}
+nav button{background:#c0392b;color:#fff;border:0;padding:5px 10px;cursor:pointer}
+main{max-width:1000px;margin:20px auto;padding:0 15px}
+table{width:100%;border-collapse:collapse;background:#fff;margin:15px 0}
+th,td{border:1px solid #ddd;padding:7px;text-align:left}
+th{background:#e8eef4}
+form.form{background:#fff;padding:15px;border:1px solid #ddd;display:grid;gap:8px}
+input,select,textarea{padding:6px;width:100%;box-sizing:border-box}
+button{padding:7px 14px;background:#1f4e79;color:#fff;border:0;cursor:pointer}
+button.danger{background:#c0392b}
+.erreur{background:#fde2e2;color:#a00;padding:8px}
+.ok{background:#e0f5e0;color:#060;padding:8px}
+pre,.corps{white-space:pre-line}
+@media print{nav,form{display:none}}
+
+/* ---- Calendrier scolaire, devoirs, évaluations ---- */
+.btn{display:inline-block;padding:7px 14px;background:#1f4e79;color:#fff;text-decoration:none;border-radius:3px}
+.btn.actif{background:#0d2c47;font-weight:bold}
+.cal-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.legende{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;color:#fff;font-size:12px;white-space:nowrap}
+.t-DEVOIR{background:#2980b9}
+.t-CONTROLE{background:#e67e22}
+.t-DEVOIR_SURVEILLE{background:#8e44ad}
+.t-EXAMEN{background:#c0392b}
+.t-ORAL_SYNTHESE{background:#16a085}
+.t-ECHU{background:#7f8c8d}
+table.cal{table-layout:fixed}
+table.cal td{height:100px;vertical-align:top;padding:4px;font-size:12px}
+table.cal.semaine td{height:260px}
+table.cal td.hors-mois{background:#eee;color:#999}
+table.cal td.aujourdhui{background:#eaf3fb;outline:2px solid #1f4e79;outline-offset:-2px}
+.num{font-weight:bold;margin-bottom:4px}
+a.evt{display:block;color:#fff;text-decoration:none;padding:2px 5px;margin-bottom:3px;border-radius:3px;overflow:hidden;line-height:1.25}
+tr.passe{opacity:.6}
+@media(max-width:700px){table.cal td{height:70px;font-size:10px;padding:2px}}
+@media print{.cal-nav,.legende{display:none}}
+
+/* ---- Tableaux de bord (BI) ---- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}
+.kpi{background:#fff;border:1px solid #ddd;border-left:5px solid #1f4e79;padding:12px}
+.kpi .valeur{font-size:26px;font-weight:bold;color:#1f4e79}
+.kpi .titre{font-size:13px;color:#555}
+.kpi.alerte{border-left-color:#c0392b}.kpi.alerte .valeur{color:#c0392b}
+.kpi.bon{border-left-color:#27ae60}.kpi.bon .valeur{color:#27ae60}
+.graphiques{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px;margin:14px 0}
+.graphique{background:#fff;border:1px solid #ddd;padding:10px}
+.graphique h3{margin:0 0 8px;font-size:15px}
+.graphique canvas{max-height:300px}
+.alerte-liste{background:#fff7e0;border-left:5px solid #e67e22;padding:8px 12px;margin:10px 0}
+.risque-eleve{background:#c0392b}.risque-moyen{background:#e67e22}.risque-faible{background:#f1c40f;color:#222!important}
+.note-bas{font-size:13px;color:#555}
+@media(max-width:560px){.graphiques{grid-template-columns:1fr}}

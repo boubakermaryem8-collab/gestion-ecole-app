@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Absences</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+<main>
+<h1>Absences des élèves</h1>
+<div th:replace="~{fragments :: alertes}"></div>
+<form class="form" th:action="@{/absences/enregistrer}" th:object="${absence}" method="post">
+  <label>Élève
+    <select name="eleveId" required>
+      <option th:each="e : ${eleves}" th:value="${e.id}"
+              th:text="${e.nom + ' ' + e.prenom + (e.classe != null ? ' (' + e.classe.niveau + ' ' + e.classe.section + ')' : '')}"></option></select>
+  </label>
+  <label>Date <input type="date" th:field="*{dateAbsence}" required></label>
+  <label>Justifiée ? <input type="checkbox" th:field="*{justifiee}" style="width:auto"></label>
+  <label>Motif <input th:field="*{motif}" placeholder="ex : maladie, rendez-vous médical..."></label>
+  <button>Enregistrer l'absence</button>
+</form>
+<table>
+  <tr><th>Date</th><th>Élève</th><th>Classe</th><th>Justifiée</th><th>Motif</th><th>Actions</th></tr>
+  <tr th:each="a : ${absences}">
+    <td th:text="${#temporals.format(a.dateAbsence,'dd/MM/yyyy')}"></td>
+    <td th:text="${a.eleve.nom + ' ' + a.eleve.prenom}"></td>
+    <td th:text="${a.eleve.classe != null} ? ${a.eleve.classe.niveau + ' ' + a.eleve.classe.section} : '—'"></td>
+    <td th:text="${a.justifiee} ? 'Oui' : 'Non'"></td>
+    <td th:text="${a.motif}"></td>
+    <td>
+      <form th:unless="${a.justifiee}" th:action="@{/absences/{id}/justifier(id=${a.id})}" method="post" style="display:inline"><button>Justifier</button></form>
+      <form th:action="@{/absences/{id}/supprimer(id=${a.id})}" method="post" style="display:inline" onsubmit="return confirm('Supprimer ?')"><button class="danger">Supprimer</button></form>
+    </td>
+  </tr>
+</table>
+</main></body></html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nouveau message</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+<main>
+<h1>Nouveau message</h1>
+<div th:replace="~{fragments :: alertes}"></div>
+<form class="form" th:action="@{/messages/envoyer}" method="post">
+  <label>Destinataire
+    <select name="destinataireId" required>
+      <option th:each="u : ${destinataires}" th:value="${u.id}" th:text="${u.nom + ' (' + u.role + ')'}"></option></select>
+  </label>
+  <label>Objet <input name="objet" required></label>
+  <label>Message <textarea name="corps" rows="6" required></textarea></label>
+  <button>Envoyer (définitif)</button>
+</form>
+<div sec:authorize="hasAnyRole('ADMIN','DIRECTEUR')">
+  <h2>Publier une annonce</h2>
+  <form class="form" th:action="@{/messages/annonce}" method="post">
+    <label>Destinataires
+      <select name="cible"><option value="TOUS">Tous</option><option value="PARENT">Parents</option>
+        <option value="ENSEIGNANT">Enseignants</option><option value="ELEVE">Élèves</option></select>
+    </label>
+    <label>Objet <input name="objet" required></label>
+    <label>Annonce <textarea name="corps" rows="4" required></textarea></label>
+    <button>Publier (non modifiable)</button>
+  </form>
+</div>
+</main></body></html>

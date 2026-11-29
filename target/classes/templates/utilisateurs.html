@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Utilisateurs</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+<main>
+<h1>Utilisateurs</h1>
+<div th:replace="~{fragments :: alertes}"></div>
+<form class="form" th:action="@{/utilisateurs/enregistrer}" th:object="${utilisateur}" method="post">
+  <input type="hidden" th:field="*{id}">
+  <label>Nom <input th:field="*{nom}" required></label>
+  <label>E-mail (identifiant) <input type="email" th:field="*{email}" required></label>
+  <label>Mot de passe <input type="password" name="motDePasse" placeholder="laisser vide pour ne pas changer"></label>
+  <label>Rôle
+    <select th:field="*{role}"><option th:each="r : ${roles}" th:value="${r}" th:text="${r}"></option></select>
+  </label>
+  <button>Enregistrer</button>
+</form>
+<table>
+  <tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Actions</th></tr>
+  <tr th:each="u : ${utilisateurs}">
+    <td th:text="${u.nom}"></td><td th:text="${u.email}"></td><td th:text="${u.role}"></td>
+    <td><a th:href="@{/utilisateurs/{id}/modifier(id=${u.id})}">Modifier</a>
+<form th:action="@{/utilisateurs/{id}/supprimer(id=${u.id})}" method="post" style="display:inline" onsubmit="return confirm('Supprimer ?')"><button class="danger">Supprimer</button></form>
+</td></tr></table>
+</main></body></html>

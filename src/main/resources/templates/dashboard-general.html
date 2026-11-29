@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard général</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+<main style="max-width:1200px">
+<h1>Dashboard général — vue globale de l'établissement</h1>
+<div th:replace="~{fragments :: dashNav('general')}"></div>
+
+<div class="kpis">
+  <div class="kpi"><div class="valeur" th:text="${nbEleves}"></div><div class="titre">Élèves</div></div>
+  <div class="kpi"><div class="valeur" th:text="${nbEnseignants}"></div><div class="titre">Enseignants</div></div>
+  <div class="kpi"><div class="valeur" th:text="${nbClasses}"></div><div class="titre">Classes</div></div>
+  <div class="kpi" th:classappend="${tauxOccupation >= 90} ? 'alerte'"><div class="valeur" th:text="${tauxOccupation + ' %'}"></div><div class="titre">Occupation (effectif / capacité)</div></div>
+</div>
+
+<div class="alerte-liste" th:if="${!alertes.isEmpty()}">
+  <strong>Alertes</strong>
+  <ul><li th:each="a : ${alertes}" th:text="${a}"></li></ul>
+</div>
+
+<div class="graphiques">
+  <div class="graphique"><h3>Effectif actuel vs capacité d'accueil, par classe</h3><canvas id="gClasses"></canvas></div>
+  <div class="graphique"><h3>Répartition des élèves par niveau</h3><canvas id="gNiveaux"></canvas></div>
+  <div class="graphique"><h3>Élèves par année scolaire d'inscription</h3><canvas id="gAnnees"></canvas></div>
+</div>
+
+<table>
+  <tr><th>Classe</th><th>Effectif</th><th>Capacité</th><th>Remplissage</th><th>Statut</th></tr>
+  <tr th:each="c : ${classeStats}">
+    <td th:text="${c.nom}"></td><td th:text="${c.effectif}"></td><td th:text="${c.capacite}"></td>
+    <td th:text="${c.taux + ' %'}"></td><td th:text="${c.statut}"></td>
+  </tr>
+</table>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+  const labelsClasses = /*[[${labelsClasses}]]*/ [];
+  new Chart(document.getElementById('gClasses'), {type: 'bar', data: {labels: labelsClasses, datasets: [
+    {label: 'Effectif', data: /*[[${effectifsClasses}]]*/ [], backgroundColor: '#1f4e79'},
+    {label: 'Capacité', data: /*[[${capacitesClasses}]]*/ [], backgroundColor: '#bdc3c7'}]},
+    options: {scales: {y: {beginAtZero: true}}}});
+  new Chart(document.getElementById('gNiveaux'), {type: 'doughnut', data: {labels: /*[[${labelsNiveaux}]]*/ [],
+    datasets: [{data: /*[[${valeursNiveaux}]]*/ [], backgroundColor: ['#1f4e79','#e67e22','#16a085','#8e44ad','#c0392b','#2980b9']}]}});
+  new Chart(document.getElementById('gAnnees'), {type: 'bar', data: {labels: /*[[${labelsAnnees}]]*/ [],
+    datasets: [{label: 'Élèves', data: /*[[${valeursAnnees}]]*/ [], backgroundColor: '#16a085'}]},
+    options: {scales: {y: {beginAtZero: true, ticks: {precision: 0}}}}});
+</script>
+</main></body></html>

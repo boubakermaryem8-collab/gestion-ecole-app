@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matières</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+<main>
+<h1>Matières</h1>
+<div th:replace="~{fragments :: alertes}"></div>
+<form class="form" th:action="@{/matieres/enregistrer}" th:object="${matiere}" method="post">
+  <input type="hidden" th:field="*{id}">
+  <label>Nom <input th:field="*{nom}" required></label>
+  <label>Coefficient <input type="number" step="any" th:field="*{coefficient}" min="0" required></label>
+  <label>Niveau concerné <input th:field="*{niveau}"></label>
+  <button>Enregistrer</button>
+</form>
+<table>
+  <tr><th>Nom</th><th>Coefficient</th><th>Niveau</th><th>Actions</th></tr>
+  <tr th:each="x : ${matieres}">
+    <td th:text="${x.nom}"></td><td th:text="${x.coefficient}"></td><td th:text="${x.niveau}"></td>
+    <td><a th:href="@{/matieres/{id}/modifier(id=${x.id})}">Modifier</a>
+<form th:action="@{/matieres/{id}/supprimer(id=${x.id})}" method="post" style="display:inline" onsubmit="return confirm('Supprimer ?')"><button class="danger">Supprimer</button></form>
+</td></tr></table>
+</main></body></html>

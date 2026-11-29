@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Élèves</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+<main>
+<h1>Élèves</h1>
+<div th:replace="~{fragments :: alertes}"></div>
+<form class="form" th:action="@{/eleves/enregistrer}" th:object="${eleve}" method="post">
+  <input type="hidden" th:field="*{id}">
+  <label>Nom <input th:field="*{nom}" required></label>
+  <label>Prénom <input th:field="*{prenom}" required></label>
+  <label>Date de naissance <input type="date" th:field="*{dateNaissance}"></label>
+  <label>Année scolaire <input th:field="*{anneeScolaire}"></label>
+  <label>Scolarité annuelle (DT) <input type="number" step="any" th:field="*{scolariteTotale}"></label>
+  <label>Classe
+    <select name="classeId"><option value="">--</option>
+      <option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.niveau + ' ' + c.section}"
+              th:selected="${eleve.classe != null and eleve.classe.id == c.id}"></option></select>
+  </label>
+  <label>Parent
+    <select name="parentId"><option value="">--</option>
+      <option th:each="p : ${parents}" th:value="${p.id}" th:text="${p.nom}"
+              th:selected="${eleve.parent != null and eleve.parent.id == p.id}"></option></select>
+  </label>
+  <label>Compte élève (facultatif)
+    <select name="compteId"><option value="">--</option>
+      <option th:each="p : ${comptes}" th:value="${p.id}" th:text="${p.nom}"
+              th:selected="${eleve.compte != null and eleve.compte.id == p.id}"></option></select>
+  </label>
+  <button>Enregistrer</button>
+</form>
+<table>
+  <tr><th>Nom</th><th>Prénom</th><th>Classe</th><th>Parent</th><th>Actions</th></tr>
+  <tr th:each="e : ${eleves}">
+    <td th:text="${e.nom}"></td><td th:text="${e.prenom}"></td>
+    <td th:text="${e.classe != null} ? ${e.classe.niveau + ' ' + e.classe.section} : '-'"></td>
+    <td th:text="${e.parent != null} ? ${e.parent.nom} : '-'"></td>
+    <td><a th:href="@{/eleves/{id}/modifier(id=${e.id})}">Modifier</a>
+<form th:action="@{/eleves/{id}/supprimer(id=${e.id})}" method="post" style="display:inline" onsubmit="return confirm('Supprimer ?')"><button class="danger">Supprimer</button></form>
+</td></tr></table>
+</main></body></html>

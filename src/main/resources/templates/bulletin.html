@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bulletin</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+<main>
+<h1>Bulletin</h1>
+<div th:replace="~{fragments :: alertes}"></div>
+<h2 th:text="${eleve.prenom + ' ' + eleve.nom}"></h2>
+<p th:if="${eleve.classe != null}" th:text="'Classe : ' + ${eleve.classe.niveau} + ' ' + ${eleve.classe.section} + ' — ' + ${eleve.anneeScolaire}"></p>
+<table>
+  <tr><th>Matière</th><th>Coefficient</th><th>Moyenne /20</th></tr>
+  <tr th:each="l : ${lignes}"><td th:text="${l.matiere}"></td><td th:text="${l.coef}"></td><td th:text="${l.moyenne}"></td></tr>
+  <tr><th colspan="2">Moyenne générale</th><th th:text="${generale}"></th></tr>
+</table>
+<button onclick="window.print()">Imprimer / enregistrer en PDF</button>
+</main></body></html>

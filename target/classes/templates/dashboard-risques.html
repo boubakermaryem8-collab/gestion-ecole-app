@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Détection des risques</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+<main style="max-width:1200px">
+<h1>Détection des risques — Early Warning System</h1>
+<div th:replace="~{fragments :: dashNav('risques')}"></div>
+
+<div class="kpis">
+  <div class="kpi alerte"><div class="valeur" th:text="${nbEleve}"></div><div class="titre">Risque ÉLEVÉ</div></div>
+  <div class="kpi"><div class="valeur" th:text="${nbMoyen}"></div><div class="titre">Risque MOYEN</div></div>
+  <div class="kpi"><div class="valeur" th:text="${nbEchec}"></div><div class="titre">Risque d'échec scolaire</div></div>
+  <div class="kpi alerte"><div class="valeur" th:text="${nbAbandon}"></div><div class="titre">Risque d'abandon</div></div>
+  <div class="kpi"><div class="valeur" th:text="${nbImpaye}"></div><div class="titre">Risque d'impayés</div></div>
+</div>
+
+<p class="note-bas">Score de risque : moyenne &lt; 10 (+2, ou +3 si &lt; 8) · baisse d'au moins 2 points entre deux trimestres (+2) ·
+3 absences non justifiées ou plus (+2) · cumul absences + baisse (+1) · paiement &lt; 60 % (+1, ou +2 si &lt; 30 %).
+Niveau : ≥ 5 élevé, ≥ 3 moyen, sinon faible.</p>
+
+<p th:if="${risques.isEmpty()}">Aucun élève à risque détecté.</p>
+<table th:unless="${risques.isEmpty()}">
+  <tr><th>Élève</th><th>Classe</th><th>Niveau</th><th>Score</th><th>Signaux détectés</th><th>Action recommandée</th></tr>
+  <tr th:each="r : ${risques}">
+    <td th:text="${r.eleve}"></td><td th:text="${r.classe}"></td>
+    <td><span class="badge" th:classappend="${r.css}" th:text="${r.niveau}"></span></td>
+    <td th:text="${r.score}"></td>
+    <td><ul style="margin:0;padding-left:18px"><li th:each="m : ${r.motifs}" th:text="${m}"></li></ul></td>
+    <td th:text="${r.action}"></td>
+  </tr>
+</table>
+</main></body></html>

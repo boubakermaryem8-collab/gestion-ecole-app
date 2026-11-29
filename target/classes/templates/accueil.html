@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accueil</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+<main>
+<h1>Accueil</h1>
+<div th:replace="~{fragments :: alertes}"></div>
+<p>Bonjour <strong th:text="${utilisateur.nom}"></strong> (<span th:text="${utilisateur.role}"></span>).</p>
+<p>Élèves inscrits : <strong th:text="${nbEleves}"></strong> — Classes : <strong th:text="${nbClasses}"></strong></p>
+<div th:replace="~{fragments :: echeances(${echeances})}"></div>
+</main></body></html>

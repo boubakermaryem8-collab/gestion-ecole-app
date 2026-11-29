@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendrier scolaire</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+<main style="max-width:1200px">
+<h1>Calendrier scolaire</h1>
+
+<div class="cal-nav">
+  <a class="btn" th:classappend="${vue == 'mois'} ? 'actif'" th:href="@{/calendrier(vue='mois',date=${ref},classeId=${classeId})}">Mois</a>
+  <a class="btn" th:classappend="${vue == 'semaine'} ? 'actif'" th:href="@{/calendrier(vue='semaine',date=${ref},classeId=${classeId})}">Semaine</a>
+  <a class="btn" th:classappend="${vue == 'agenda'} ? 'actif'" th:href="@{/calendrier(vue='agenda',date=${ref},classeId=${classeId})}">Agenda</a>
+  <form method="get" th:action="@{/calendrier}" th:if="${classes.size() > 1}" style="margin-left:auto;display:flex;gap:6px;align-items:center">
+    <input type="hidden" name="vue" th:value="${vue}">
+    <input type="hidden" name="date" th:value="${ref}">
+    <select name="classeId" onchange="this.form.submit()" style="width:auto">
+      <option value="">Toutes les classes</option>
+      <option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.niveau + ' ' + c.section}"
+              th:selected="${classeId != null and classeId == c.id}"></option>
+    </select>
+  </form>
+  <a class="btn" th:href="@{/calendrier/export.ics(classeId=${classeId})}" title="Importable dans Google Agenda, Outlook...">⬇ Exporter (.ics)</a>
+</div>
+
+<div class="cal-nav" th:if="${vue != 'agenda'}">
+  <a class="btn" th:href="@{/calendrier(vue=${vue},date=${precedent},classeId=${classeId})}">◀</a>
+  <strong th:text="${titre}" style="min-width:230px;text-align:center"></strong>
+  <a class="btn" th:href="@{/calendrier(vue=${vue},date=${suivant},classeId=${classeId})}">▶</a>
+  <a class="btn" th:href="@{/calendrier(vue=${vue},classeId=${classeId})}">Aujourd’hui</a>
+</div>
+
+<div class="legende">
+  <span class="badge t-DEVOIR">Devoir à rendre</span>
+  <span class="badge" th:each="t : ${types}" th:classappend="'t-' + ${t.name()}" th:text="${t.label}"></span>
+</div>
+
+<!-- Vues mois et semaine : grille lundi → dimanche -->
+<table class="cal" th:if="${vue != 'agenda'}" th:classappend="${vue == 'semaine'} ? 'semaine'">
+  <tr><th>Lun</th><th>Mar</th><th>Mer</th><th>Jeu</th><th>Ven</th><th>Sam</th><th>Dim</th></tr>
+  <tr th:each="sem : ${semaines}">
+    <td th:each="j : ${sem}" th:classappend="${j.css}">
+      <div class="num" th:text="${vue == 'semaine'} ? ${#temporals.format(j.date,'dd/MM')} : ${j.date.dayOfMonth}"></div>
+      <a class="evt" th:each="e : ${j.evenements}" th:classappend="'t-' + ${e.cle}" th:href="@{${e.lien}}" th:title="${e.detail}">
+        <span th:if="${e.heure != null}" th:text="${#temporals.format(e.heure,'HH:mm')} + ' '"></span><b th:text="${e.libelle}"></b><br>
+        <span th:text="${e.matiere + ' – ' + e.titre}"></span>
+        <span th:if="${classes.size() > 1 and classeId == null}" th:text="${' (' + e.classe + ')'}"></span>
+      </a>
+    </td>
+  </tr>
+</table>
+
+<!-- Vue agenda : liste chronologique à partir de la date de référence -->
+<div th:if="${vue == 'agenda'}">
+  <p th:if="${agenda.isEmpty()}">Aucune échéance à venir.</p>
+  <table th:unless="${agenda.isEmpty()}">
+    <tr><th>Date</th><th>Heure</th><th>Type</th><th>Matière</th><th>Titre</th><th>Classe</th><th>Détail</th></tr>
+    <tr th:each="e : ${agenda}">
+      <td th:text="${#temporals.format(e.date,'dd/MM/yyyy')}"></td>
+      <td th:text="${e.heure != null} ? ${#temporals.format(e.heure,'HH:mm')} : '—'"></td>
+      <td><span class="badge" th:classappend="'t-' + ${e.cle}" th:text="${e.libelle}"></span></td>
+      <td th:text="${e.matiere}"></td>
+      <td><a th:href="@{${e.lien}}" th:text="${e.titre}"></a></td>
+      <td th:text="${e.classe}"></td>
+      <td class="corps" th:text="${e.detail}"></td>
+    </tr>
+  </table>
+</div>
+</main></body></html>

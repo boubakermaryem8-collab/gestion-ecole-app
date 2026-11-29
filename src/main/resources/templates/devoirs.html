@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Devoirs à faire</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+<main>
+<h1>Devoirs à faire</h1>
+<div th:replace="~{fragments :: alertes}"></div>
+
+<form class="form" sec:authorize="hasAnyRole('ADMIN','ENSEIGNANT')" th:action="@{/devoirs/enregistrer}" th:object="${devoir}" method="post">
+  <input type="hidden" th:field="*{id}">
+  <label>Titre <input th:field="*{titre}" required></label>
+  <label>Consignes <textarea th:field="*{description}" rows="3"></textarea></label>
+  <label>Classe
+    <select name="classeId" required>
+      <option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.niveau + ' ' + c.section}"
+              th:selected="${devoir.classe != null and devoir.classe.id == c.id}"></option></select>
+  </label>
+  <label>Matière
+    <select name="matiereId" required>
+      <option th:each="m : ${matieres}" th:value="${m.id}" th:text="${m.nom}"
+              th:selected="${devoir.matiere != null and devoir.matiere.id == m.id}"></option></select>
+  </label>
+  <label>Date limite de remise <input type="date" th:field="*{dateRemise}" required></label>
+  <button>Enregistrer (élèves et parents notifiés)</button>
+</form>
+
+<p><a class="btn" th:href="@{/calendrier}">📅 Voir le calendrier</a></p>
+
+<h2>À rendre prochainement</h2>
+<p th:if="${devoirsAVenir.isEmpty()}">Aucun devoir à rendre.</p>
+<div th:unless="${devoirsAVenir.isEmpty()}"><div th:replace="~{fragments :: tableauDevoirs(${devoirsAVenir})}"></div></div>
+
+<h2>Devoirs échus</h2>
+<p th:if="${devoirsEchus.isEmpty()}">Aucun devoir échu.</p>
+<div th:unless="${devoirsEchus.isEmpty()}"><div th:replace="~{fragments :: tableauDevoirs(${devoirsEchus})}"></div></div>
+
+</main></body></html>

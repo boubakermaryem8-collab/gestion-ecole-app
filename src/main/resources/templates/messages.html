@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Messagerie</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+<main>
+<h1>Messagerie</h1>
+<div th:replace="~{fragments :: alertes}"></div>
+<p><a th:href="@{/messages}">Reçus</a> | <a th:href="@{/messages/envoyes}">Envoyés</a> | <a th:href="@{/messages/nouveau}">Nouveau message</a></p>
+<h2 th:text="${titre}"></h2>
+<table>
+  <tr><th>Date</th><th>De</th><th>À</th><th>Message</th><th th:if="${recus}"></th></tr>
+  <tr th:each="m : ${messages}">
+    <td th:text="${#temporals.format(m.dateEnvoi,'dd/MM/yyyy HH:mm')}"></td>
+    <td th:text="${m.expediteur.nom}"></td><td th:text="${m.destinataire.nom}"></td>
+    <td><details><summary><span th:if="${m.annonce}">[Annonce] </span><span th:text="${m.objet}"></span></summary>
+        <p class="corps" th:text="${m.corps}"></p></details></td>
+    <td th:if="${recus}"><form th:action="@{/messages/{id}/masquer(id=${m.id})}" method="post"><button>Masquer</button></form></td>
+  </tr>
+</table>
+</main></body></html>

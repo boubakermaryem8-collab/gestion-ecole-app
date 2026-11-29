@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard pédagogique</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+<main style="max-width:1200px">
+<h1>Dashboard pédagogique — performance des élèves</h1>
+<div th:replace="~{fragments :: dashNav('pedagogique')}"></div>
+
+<div class="kpis">
+  <div class="kpi"><div class="valeur" th:text="${moyenneGenerale + ' / 20'}"></div><div class="titre">Moyenne générale de l'école</div></div>
+  <div class="kpi bon"><div class="valeur" th:text="${tauxReussite + ' %'}"></div><div class="titre">Taux de réussite (moyenne ≥ 10)</div></div>
+  <div class="kpi alerte"><div class="valeur" th:text="${tauxEchec + ' %'}"></div><div class="titre">Taux d'échec</div></div>
+  <div class="kpi alerte"><div class="valeur" th:text="${nbEnDifficulte}"></div><div class="titre">Élèves en difficulté</div></div>
+</div>
+
+<div class="graphiques">
+  <div class="graphique"><h3>Moyenne par classe</h3><canvas id="gClasses"></canvas></div>
+  <div class="graphique"><h3>Moyenne par niveau</h3><canvas id="gNiveaux"></canvas></div>
+  <div class="graphique"><h3>Moyenne par matière</h3><canvas id="gMatieres"></canvas></div>
+  <div class="graphique"><h3>Évolution entre les trimestres</h3><canvas id="gTrim"></canvas></div>
+</div>
+
+<h2>Classement des matières (meilleures → plus faibles)</h2>
+<table>
+  <tr><th>#</th><th>Matière</th><th>Moyenne</th></tr>
+  <tr th:each="p, st : ${classementMatieres}"><td th:text="${st.count}"></td><td th:text="${p.libelle}"></td><td th:text="${p.valeur}"></td></tr>
+</table>
+
+<h2>Élèves nécessitant un accompagnement pédagogique</h2>
+<p th:if="${difficultes.isEmpty()}">Aucun élève en difficulté.</p>
+<table th:unless="${difficultes.isEmpty()}">
+  <tr><th>Élève</th><th>Classe</th><th>Moyenne</th><th>Recommandation</th></tr>
+  <tr th:each="d : ${difficultes}"><td th:text="${d.eleve}"></td><td th:text="${d.classe}"></td><td th:text="${d.moyenne}"></td><td th:text="${d.niveau}"></td></tr>
+</table>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+  const opt = {scales: {y: {beginAtZero: true, max: 20}}};
+  new Chart(document.getElementById('gClasses'), {type: 'bar', data: {labels: /*[[${labelsClasses}]]*/ [],
+    datasets: [{label: 'Moyenne /20', data: /*[[${valeursClasses}]]*/ [], backgroundColor: '#1f4e79'}]}, options: opt});
+  new Chart(document.getElementById('gNiveaux'), {type: 'bar', data: {labels: /*[[${labelsNiveaux}]]*/ [],
+    datasets: [{label: 'Moyenne /20', data: /*[[${valeursNiveaux}]]*/ [], backgroundColor: '#16a085'}]}, options: opt});
+  new Chart(document.getElementById('gMatieres'), {type: 'bar', data: {labels: /*[[${labelsMatieres}]]*/ [],
+    datasets: [{label: 'Moyenne /20', data: /*[[${valeursMatieres}]]*/ [], backgroundColor: '#8e44ad'}]},
+    options: {indexAxis: 'y', scales: {x: {beginAtZero: true, max: 20}}}});
+  new Chart(document.getElementById('gTrim'), {type: 'line', data: {labels: /*[[${labelsTrim}]]*/ [],
+    datasets: [{label: 'Moyenne /20', data: /*[[${valeursTrim}]]*/ [], borderColor: '#e67e22', tension: 0.2}]}, options: opt});
+</script>
+</main></body></html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contrôles et examens</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+<main>
+<h1>Contrôles, devoirs surveillés, examens et oraux</h1>
+<div th:replace="~{fragments :: alertes}"></div>
+
+<form class="form" sec:authorize="hasAnyRole('ADMIN','ENSEIGNANT')" th:action="@{/evaluations/enregistrer}" th:object="${evaluation}" method="post">
+  <input type="hidden" th:field="*{id}">
+  <label>Type
+    <select th:field="*{typeEvaluation}">
+      <option th:each="t : ${types}" th:value="${t}" th:text="${t.label}"></option></select>
+  </label>
+  <label>Titre <input th:field="*{titre}" required></label>
+  <label>Classe
+    <select name="classeId" required>
+      <option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.niveau + ' ' + c.section}"
+              th:selected="${evaluation.classe != null and evaluation.classe.id == c.id}"></option></select>
+  </label>
+  <label>Matière
+    <select name="matiereId" required>
+      <option th:each="m : ${matieres}" th:value="${m.id}" th:text="${m.nom}"
+              th:selected="${evaluation.matiere != null and evaluation.matiere.id == m.id}"></option></select>
+  </label>
+  <label>Date <input type="date" th:field="*{dateEvaluation}" required></label>
+  <label>Heure de début <input type="time" th:field="*{heureDebut}"></label>
+  <label>Durée (minutes) <input type="number" min="5" max="480" th:field="*{dureeMinutes}" required></label>
+  <label>Salle <input th:field="*{salle}"></label>
+  <label>Programme / consignes <textarea th:field="*{description}" rows="3"></textarea></label>
+  <button>Enregistrer (élèves et parents notifiés)</button>
+</form>
+
+<p><a class="btn" th:href="@{/calendrier}">📅 Voir le calendrier</a></p>
+
+<h2>À venir</h2>
+<p th:if="${evalsAVenir.isEmpty()}">Aucune évaluation programmée.</p>
+<div th:unless="${evalsAVenir.isEmpty()}"><div th:replace="~{fragments :: tableauEvaluations(${evalsAVenir})}"></div></div>
+
+<h2>Passées</h2>
+<p th:if="${evalsPassees.isEmpty()}">Aucune évaluation passée.</p>
+<div th:unless="${evalsPassees.isEmpty()}"><div th:replace="~{fragments :: tableauEvaluations(${evalsPassees})}"></div></div>
+
+</main></body></html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard des absences</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+<main style="max-width:1200px">
+<h1>Dashboard des absences</h1>
+<div th:replace="~{fragments :: dashNav('absences')}"></div>
+
+<div class="kpis">
+  <div class="kpi"><div class="valeur" th:text="${totalAbs}"></div><div class="titre">Absences enregistrées</div></div>
+  <div class="kpi bon"><div class="valeur" th:text="${justifiees}"></div><div class="titre">Justifiées</div></div>
+  <div class="kpi alerte"><div class="valeur" th:text="${nonJustifiees}"></div><div class="titre">Non justifiées</div></div>
+  <div class="kpi"><div class="valeur" th:text="${joursClasse}"></div><div class="titre">Jours de classe écoulés</div></div>
+</div>
+
+<div class="graphiques">
+  <div class="graphique"><h3>Évolution des absences par mois</h3><canvas id="gMois"></canvas></div>
+  <div class="graphique"><h3>Taux d'absentéisme par classe (%)</h3><canvas id="gClasses"></canvas>
+    <p class="note-bas">Taux = absences / (effectif × jours de classe écoulés depuis le 15 septembre).</p></div>
+</div>
+
+<h2>Élèves ayant des absences</h2>
+<p th:if="${absEleves.isEmpty()}">Aucune absence enregistrée.</p>
+<table th:unless="${absEleves.isEmpty()}">
+  <tr><th>Élève</th><th>Classe</th><th>Absences</th><th>Non justifiées</th><th>Moyenne</th><th>Alerte</th></tr>
+  <tr th:each="a : ${absEleves}">
+    <td th:text="${a.eleve}"></td><td th:text="${a.classe}"></td><td th:text="${a.total}"></td><td th:text="${a.nonJustifiees}"></td>
+    <td th:text="${a.moyenne != null} ? ${a.moyenne} : '—'"></td>
+    <td><span class="badge risque-eleve" th:if="${a.repetitif}">Absences répétitives</span></td>
+  </tr>
+</table>
+
+<h2>Relation absentéisme / résultats scolaires</h2>
+<p th:if="${correlation != null}">Coefficient de corrélation : <strong th:text="${correlation}"></strong> (entre -1 et +1).</p>
+<p th:text="${interpretation}"></p>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+  new Chart(document.getElementById('gMois'), {type: 'line', data: {labels: /*[[${labelsMois}]]*/ [],
+    datasets: [{label: 'Absences', data: /*[[${valeursMois}]]*/ [], borderColor: '#c0392b', tension: 0.2}]},
+    options: {scales: {y: {beginAtZero: true, ticks: {precision: 0}}}}});
+  new Chart(document.getElementById('gClasses'), {type: 'bar', data: {labels: /*[[${labelsClasses}]]*/ [],
+    datasets: [{label: 'Taux (%)', data: /*[[${valeursClasses}]]*/ [], backgroundColor: '#e67e22'}]},
+    options: {scales: {y: {beginAtZero: true}}}});
+</script>
+</main></body></html>

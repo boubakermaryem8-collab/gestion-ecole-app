@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reçu de paiement</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+<main>
+<h1>Reçu de paiement</h1>
+<div th:replace="~{fragments :: alertes}"></div>
+<table>
+  <tr><th>Reçu n°</th><td th:text="${paiement.id}"></td></tr>
+  <tr><th>Élève</th><td th:text="${paiement.eleve.prenom + ' ' + paiement.eleve.nom}"></td></tr>
+  <tr><th>Montant payé</th><td th:text="${paiement.montant} + ' DT'"></td></tr>
+  <tr><th>Mode</th><td th:text="${paiement.mode}"></td></tr>
+  <tr><th>Date</th><td th:text="${#temporals.format(paiement.datePaiement,'dd/MM/yyyy HH:mm')}"></td></tr>
+  <tr><th>Solde restant</th><td th:text="${solde} + ' DT'"></td></tr>
+</table>
+<button onclick="window.print()">Imprimer / enregistrer en PDF</button>
+</main></body></html>
