@@ -2,13 +2,15 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Connexion</title><link rel="stylesheet" th:href="@{/style.css}"></head>
-<body><main style="max-width:380px">
-<h1>Connexion</h1>
+<body><main>
+<div class="login-logo">🎓</div>
+<h1>Bon retour 👋</h1>
+<p class="login-sous">Connectez-vous pour accéder à votre espace école.</p>
 <p class="erreur" th:if="${param.error}">Identifiants incorrects.</p>
 <p class="ok" th:if="${param.logout}">Vous êtes déconnecté.</p>
 <form class="form" th:action="@{/login}" method="post">
-  <label>E-mail <input type="text" name="username" required></label>
-  <label>Mot de passe <input type="password" name="password" required></label>
+  <label>E-mail <input type="text" name="username" placeholder="vous@ecole.tn" required></label>
+  <label>Mot de passe <input type="password" name="password" placeholder="••••••••" required></label>
   <button>Se connecter</button>
 </form>
 </main></body></html>

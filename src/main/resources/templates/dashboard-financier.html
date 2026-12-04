@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dashboard financier</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<title>Dashboard financier</title><link rel="stylesheet" th:href="@{/style.css}"><script th:src="@{/app.js}" defer></script></head>
 <body>
 <div th:replace="~{fragments :: menu}"></div>
 <main style="max-width:1200px">
@@ -31,12 +31,13 @@
 </table>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:src="@{/charts.js}"></script>
 <script th:inline="javascript">
   const lm = /*[[${labelsMois}]]*/ [], vm = /*[[${valeursMois}]]*/ [];
   const lp = /*[[${labelsPrev}]]*/ [], vp = /*[[${valeursPrev}]]*/ [];
   new Chart(document.getElementById('gMois'), {type: 'bar', data: {labels: lm.concat(lp), datasets: [
-    {label: 'Recettes (DT)', data: vm.concat(lp.map(() => null)), backgroundColor: '#27ae60'},
-    {label: 'Prévision (DT)', data: lm.map(() => null).concat(vp), backgroundColor: '#f39c12'}]},
+    {label: 'Recettes (DT)', data: vm.concat(lp.map(() => null)), backgroundColor: '#10b981'},
+    {label: 'Prévision (DT)', data: lm.map(() => null).concat(vp), backgroundColor: '#fbbf24'}]},
     options: {scales: {y: {beginAtZero: true}}}});
 </script>
 </main></body></html>

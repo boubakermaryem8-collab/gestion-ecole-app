@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dashboard des absences</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<title>Dashboard des absences</title><link rel="stylesheet" th:href="@{/style.css}"><script th:src="@{/app.js}" defer></script></head>
 <body>
 <div th:replace="~{fragments :: menu}"></div>
 <main style="max-width:1200px">
@@ -37,12 +37,13 @@
 <p th:text="${interpretation}"></p>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:src="@{/charts.js}"></script>
 <script th:inline="javascript">
   new Chart(document.getElementById('gMois'), {type: 'line', data: {labels: /*[[${labelsMois}]]*/ [],
-    datasets: [{label: 'Absences', data: /*[[${valeursMois}]]*/ [], borderColor: '#c0392b', tension: 0.2}]},
+    datasets: [{label: 'Absences', data: /*[[${valeursMois}]]*/ [], borderColor: '#f43f5e', tension: 0.2}]},
     options: {scales: {y: {beginAtZero: true, ticks: {precision: 0}}}}});
   new Chart(document.getElementById('gClasses'), {type: 'bar', data: {labels: /*[[${labelsClasses}]]*/ [],
-    datasets: [{label: 'Taux (%)', data: /*[[${valeursClasses}]]*/ [], backgroundColor: '#e67e22'}]},
+    datasets: [{label: 'Taux (%)', data: /*[[${valeursClasses}]]*/ [], backgroundColor: '#f59e0b'}]},
     options: {scales: {y: {beginAtZero: true}}}});
 </script>
 </main></body></html>

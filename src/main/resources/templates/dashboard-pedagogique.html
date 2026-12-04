@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dashboard pédagogique</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<title>Dashboard pédagogique</title><link rel="stylesheet" th:href="@{/style.css}"><script th:src="@{/app.js}" defer></script></head>
 <body>
 <div th:replace="~{fragments :: menu}"></div>
 <main style="max-width:1200px">
@@ -36,16 +36,17 @@
 </table>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:src="@{/charts.js}"></script>
 <script th:inline="javascript">
   const opt = {scales: {y: {beginAtZero: true, max: 20}}};
   new Chart(document.getElementById('gClasses'), {type: 'bar', data: {labels: /*[[${labelsClasses}]]*/ [],
-    datasets: [{label: 'Moyenne /20', data: /*[[${valeursClasses}]]*/ [], backgroundColor: '#1f4e79'}]}, options: opt});
+    datasets: [{label: 'Moyenne /20', data: /*[[${valeursClasses}]]*/ [], backgroundColor: '#6366f1'}]}, options: opt});
   new Chart(document.getElementById('gNiveaux'), {type: 'bar', data: {labels: /*[[${labelsNiveaux}]]*/ [],
-    datasets: [{label: 'Moyenne /20', data: /*[[${valeursNiveaux}]]*/ [], backgroundColor: '#16a085'}]}, options: opt});
+    datasets: [{label: 'Moyenne /20', data: /*[[${valeursNiveaux}]]*/ [], backgroundColor: '#14b8a6'}]}, options: opt});
   new Chart(document.getElementById('gMatieres'), {type: 'bar', data: {labels: /*[[${labelsMatieres}]]*/ [],
-    datasets: [{label: 'Moyenne /20', data: /*[[${valeursMatieres}]]*/ [], backgroundColor: '#8e44ad'}]},
+    datasets: [{label: 'Moyenne /20', data: /*[[${valeursMatieres}]]*/ [], backgroundColor: '#a855f7'}]},
     options: {indexAxis: 'y', scales: {x: {beginAtZero: true, max: 20}}}});
   new Chart(document.getElementById('gTrim'), {type: 'line', data: {labels: /*[[${labelsTrim}]]*/ [],
-    datasets: [{label: 'Moyenne /20', data: /*[[${valeursTrim}]]*/ [], borderColor: '#e67e22', tension: 0.2}]}, options: opt});
+    datasets: [{label: 'Moyenne /20', data: /*[[${valeursTrim}]]*/ [], borderColor: '#f59e0b', tension: 0.2}]}, options: opt});
 </script>
 </main></body></html>
